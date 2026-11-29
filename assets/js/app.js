@@ -660,6 +660,27 @@ document.getElementById("brand-reset").addEventListener("click", e => {
     resetPaginationAndRender();
 });
 
+
+// Preferencje tematyczne użytkownika (zapis lokalny, opcjonalne filtrowanie strumienia).
+const interestToggle = document.getElementById("interest-toggle");
+const interestOptions = document.getElementById("interest-options");
+interestOptions.querySelectorAll('input[type="checkbox"]').forEach(input => {
+ input.checked = preferredCategories.has(input.value);
+ input.addEventListener("change", () => {
+  preferredCategories = new Set([...interestOptions.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value));
+  localStorage.setItem(INTERESTS_KEY, JSON.stringify([...preferredCategories]));
+  if (personalizedFeed) resetPaginationAndRender();
+ });
+});
+interestToggle.textContent = personalizedFeed ? "Dopasowanie aktywne" : "Dopasuj strumień";
+interestToggle.addEventListener("click", () => {
+ personalizedFeed = !personalizedFeed;
+ localStorage.setItem(INTERESTS_ACTIVE_KEY, String(personalizedFeed));
+ interestToggle.textContent = personalizedFeed ? "Dopasowanie aktywne" : "Dopasuj strumień";
+ resetPaginationAndRender();
+ showToast(personalizedFeed ? "Strumień dopasowany do wybranych tematów." : "Wyłączono dopasowanie tematów.");
+});
+
 // --- 9. Pobranie danych i licznik nowych od ostatniej wizyty ---
 saveBookmarksToStorage();
 document.getElementById("stat-read").textContent = readLinks.size;
