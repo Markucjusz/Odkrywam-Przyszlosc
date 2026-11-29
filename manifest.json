@@ -1,0 +1,14 @@
+{
+  "name": "Odkrywam Przyszłość",
+  "short_name": "Odkrywam",
+  "description": "Radar naukowych i technologicznych odkryć.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050811",
+  "theme_color": "#050811",
+  "lang": "pl",
+  "icons": [
+    {"src": "assets/img/pwa-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}

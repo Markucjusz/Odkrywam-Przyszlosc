@@ -37,6 +37,25 @@ const feeds = [
 const RETENTION_DAYS = 14;
 const RETENTION_MS = RETENTION_DAYS * 24 * 60 * 60 * 1000;
 
+
+function inferResearchMetadata(item) {
+ const text = `${item.title||""} ${item.originalTitle||""} ${item.description||""} ${item.fullDescription||""}`.toLowerCase();
+ let studyType = "Nieustalony";
+ if (/meta-analysis|metaanaliz|systematic review|przegląd systematycz/.test(text)) studyType="Przegląd systematyczny / metaanaliza";
+ else if (/clinical trial|randomized|randomised|badanie kliniczne|randomiz/.test(text)) studyType="Badanie kliniczne";
+ else if (/simulation|simulac|computational model|modelowanie/.test(text)) studyType="Symulacja / modelowanie";
+ else if (/observational|obserwacyj|survey|ankiet|cohort/.test(text)) studyType="Badanie obserwacyjne";
+ else if (/laboratory|in vitro|lab-grown|laboratorium/.test(text)) studyType="Badanie laboratoryjne";
+ else if (/experiment|experimental|eksperyment|tested on|testowano/.test(text)) studyType="Badanie eksperymentalne (wskazówka)";
+ let publicationStatus="Nieustalony";
+ if (/preprint|arxiv|biorxiv|medrxiv/.test(text)) publicationStatus="Preprint / wstępna publikacja (heurystyka)";
+ else if (/journal|published|publikac|paper|doi/.test(text)) publicationStatus="Wzmianka o publikacji (heurystyka)";
+ else if (/press release|news release|komunikat pras|university announced/.test(text)) publicationStatus="Komunikat / materiał informacyjny (heurystyka)";
+ item.researchType = studyType;
+ item.publicationStatus = publicationStatus;
+ item.metadataDisclaimer = "Metadane orientacyjne wywnioskowane z tekstu RSS; wymagają potwierdzenia w źródle.";
+}
+
 function makeShortId(str) {
     return crypto.createHash("sha1").update(str).digest("hex").slice(0, 10);
 }
@@ -337,11 +356,16 @@ async function loadNews() {
         }
     }
 
+    for (const item of cachedMap.values()) inferResearchMetadata(item);
+
+    if (cachedMap.size === 0) { throw new Error("Archiwum pozostało puste — wstrzymuję zapis, aby nie nadpisywać danych."); }
+
     const merged = Array.from(cachedMap.values())
         .filter(item => !item.timestamp || (now - item.timestamp) <= RETENTION_MS)
         .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
         .slice(0, 120);
 
+    if (!merged.length) { throw new Error("Brak aktualnych wpisów po filtrowaniu — pomijam zapis."); }
     fs.writeFileSync(newsFile, JSON.stringify(merged), "utf-8");
     console.log(`Zapisano w archiwum łącznie ${merged.length} artykułów.`);
 

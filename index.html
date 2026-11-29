@@ -15,6 +15,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#050811">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="referrer" content="no-referrer">
 </head>
 <body>
@@ -100,6 +104,17 @@
 
         <div id="apod-banner" class="apod-banner" style="display:none;"></div>
 
+        <div class="interest-panel" id="interest-panel">
+            <div class="interest-panel-head"><strong>Moje zainteresowania</strong><button type="button" id="interest-toggle" class="btn-secondary">Dopasuj strumień</button></div>
+            <div id="interest-options" class="interest-options">
+                <label><input type="checkbox" value="Kosmos" checked> Kosmos</label>
+                <label><input type="checkbox" value="AI i Tech" checked> AI i Tech</label>
+                <label><input type="checkbox" value="Biologia" checked> Biologia</label>
+                <label><input type="checkbox" value="Fizyka i Ziemia" checked> Fizyka i Ziemia</label>
+                <p class="interest-hint">Wybierz tematy. Dopasowanie jest opcjonalne i zapisuje się lokalnie w tej przeglądarce.</p>
+            </div>
+        </div>
+
         <div class="controls-bar">
             <nav class="filter-tabs" aria-label="Kategorie wiadomości">
                 <button type="button" class="active" data-category="Wszystkie">Wszystkie</button>
@@ -132,6 +147,14 @@
                     <option value="newest">Widok: Najnowsze</option>
                     <option value="unread">Tylko nieprzeczytane</option>
                     <option value="images">Tylko z ilustracjami</option>
+                    <option value="important">Najważniejsze (orientacyjnie)</option>
+                </select>
+
+                <select id="date-filter" class="source-select" aria-label="Zakres dat">
+                    <option value="all">Data: dowolna</option>
+                    <option value="1">Ostatnie 24 godziny</option>
+                    <option value="3">Ostatnie 3 dni</option>
+                    <option value="7">Ostatnie 7 dni</option>
                 </select>
 
                 <div class="search-box">
@@ -147,6 +170,7 @@
 </section>
 
 <main id="news" class="container">
+    <section id="weekly-digest" class="weekly-digest" aria-label="Przegląd tygodnia"></section>
     <div id="featured-slot"></div>
 
     <div class="section-header">
@@ -155,6 +179,11 @@
     </div>
 
     <div id="news-container" class="news-grid"></div>
+
+    <div class="library-tools" aria-label="Zarządzanie biblioteką">
+        <button type="button" id="mark-visible-read" class="btn-secondary">Oznacz wyniki jako przeczytane</button>
+        <button type="button" id="export-saved" class="btn-secondary">Eksportuj zapisane</button>
+    </div>
 
     <div id="pagination-bar" class="pagination-bar" style="display:none;">
         <button type="button" id="load-more-btn" class="btn-secondary">Załaduj starsze odkrycia</button>
@@ -176,6 +205,7 @@
             <h2 id="modal-title"></h2>
             <p id="modal-original-title" class="modal-original-title"></p>
             <p id="modal-desc"></p>
+            <section id="discovery-guide" class="discovery-guide" aria-label="Przewodnik po odkryciu"></section>
             <div class="modal-actions">
                 <a id="modal-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary">
                     Otwórz artykuł źródłowy ↗
@@ -213,5 +243,10 @@
 </footer>
 
 <script src="assets/js/app.js"></script>
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+ window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+}
+</script>
 </body>
 </html>

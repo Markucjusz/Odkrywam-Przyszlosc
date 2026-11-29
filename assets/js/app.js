@@ -5,47 +5,36 @@
     const ctx = canvas.getContext("2d");
     let stars = [];
     const count = 85;
-
-    function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-    }
-
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = null;
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
     function createStars() {
         stars = Array.from({ length: count }, () => ({
-            x: Math.random() * canvas.width,
-            y: Math.random() * canvas.height,
-            r: Math.random() * 1.4 + 0.3,
-            speed: Math.random() * 0.22 + 0.05,
+            x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+            r: Math.random() * 1.4 + 0.3, speed: Math.random() * 0.22 + 0.05,
             alpha: Math.random() * 0.65 + 0.2
         }));
     }
-
-    function draw() {
+    function drawFrame(animate) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         for (const s of stars) {
-            ctx.beginPath();
-            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(186, 230, 253, ${s.alpha})`;
-            ctx.fill();
-            s.y -= s.speed;
-            if (s.y < 0) {
-                s.y = canvas.height;
-                s.x = Math.random() * canvas.width;
-            }
+            ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(186, 230, 253, ${s.alpha})`; ctx.fill();
+            if (animate) { s.y -= s.speed; if (s.y < 0) { s.y = canvas.height; s.x = Math.random() * canvas.width; } }
         }
-        requestAnimationFrame(draw);
     }
-
-    resize();
-    createStars();
-    draw();
-    window.addEventListener("resize", () => {
-        resize();
-        createStars();
-    });
+    function stop() { if (frame !== null) cancelAnimationFrame(frame); frame = null; }
+    function tick() { drawFrame(true); frame = requestAnimationFrame(tick); }
+    function updateMotion() {
+        stop();
+        if (document.hidden || reducedMotion.matches) { drawFrame(false); }
+        else tick();
+    }
+    resize(); createStars(); updateMotion();
+    window.addEventListener("resize", () => { resize(); createStars(); updateMotion(); });
+    document.addEventListener("visibilitychange", updateMotion);
+    reducedMotion.addEventListener?.("change", updateMotion);
 })();
-
 // --- 2. Motyw jasny / ciemny ---
 const THEME_KEY = "odkrywam_przyszlosc_theme";
 const themeToggleBtn = document.getElementById("theme-toggle");
@@ -109,6 +98,12 @@ let activeCategory = "Wszystkie";
 let activeLang = "Wszystkie";
 let activeSource = "Wszystkie";
 let activeSort = "newest";
+let activeDateRange = "all";
+let personalizedFeed = false;
+const INTERESTS_KEY = "odkrywam_przyszlosc_interests_v1";
+const INTERESTS_ACTIVE_KEY = "odkrywam_przyszlosc_interests_active_v1";
+let preferredCategories = new Set(JSON.parse(localStorage.getItem(INTERESTS_KEY) || '["Kosmos","AI i Tech","Biologia","Fizyka i Ziemia"]'));
+personalizedFeed = localStorage.getItem(INTERESTS_ACTIVE_KEY) === "true";
 let searchQuery = "";
 let showOnlySaved = false;
 let visibleLimit = 12;
@@ -164,6 +159,44 @@ function getThemeClass(category) {
 function getLangLabel(item) {
     if (item.lang === "pl") return "PL";
     return item.translated ? "EN → PL" : "EN";
+}
+
+// Ranking heurystyczny (nie jest oceną ekspercką).
+function getImportanceScore(item) {
+ const t = `${item.title||""} ${item.description||""} ${item.fullDescription||""}`.toLowerCase(); let score=1;
+ if(/clinical trial|badanie kliniczne|pacjent|terapi|lek|leczen|diagnost|szczepion/.test(t)) score+=2;
+ if(/breakthrough|przełom|first time|po raz pierwszy|nowy rekord|new record|nieznan|odkryto|discovered/.test(t)) score+=2;
+ if(/nature|science|cell|nasa|esa|mit news/.test(t)) score+=1;
+ if(/prototype|prototyp|demonstrat|wdroż|commercial|praktycz/.test(t)) score+=1;
+ return Math.min(5,score);
+}
+
+// Przewodnik interpretacyjny — automatyczne wskazówki, nie analiza ekspercka.
+function buildDiscoveryGuide(item) {
+ const text = `${item.title||""} ${item.description||""} ${item.fullDescription||""}`.toLowerCase();
+ let stage = "Etap rozwoju nieustalony na podstawie dostępnego tekstu.";
+ if (/clinical trial|badanie kliniczne|pacjent|trial|volunteer|human study/.test(text)) stage = "Wzmianki sugerują etap badań klinicznych lub udział ludzi — szczegóły należy sprawdzić w źródle.";
+ else if (/prototype|prototyp|demonstrator|pilot|testow|tested|testing|przetest/.test(text)) stage = "Tekst wskazuje na testy, prototyp lub demonstrację.";
+ else if (/simulation|symulac|model komputer|theoretical|teoretycz|mathematical model/.test(text)) stage = "Tekst wskazuje na model, symulację lub koncepcję teoretyczną.";
+ else if (/laboratory|lab |in vitro|laboratorium|mice|mouse|mysz|animal model|zwierzę/.test(text)) stage = "Tekst wskazuje na badania laboratoryjne lub model przedkliniczny.";
+ else if (/approved|approval|commercial|available now|wdroż|wprowadzono|available to|produkt/.test(text)) stage = "Tekst może wskazywać na zatwierdzenie lub zastosowanie, ale status wymaga potwierdzenia.";
+ const guide = document.getElementById("discovery-guide");
+ guide.innerHTML="";
+ const heading=document.createElement("h3"); heading.textContent="Jak rozumieć to odkrycie?";
+ const score=document.createElement("p"); score.className="guide-score"; score.textContent="Wskaźnik tematyczny: "+getImportanceScore(item)+"/5 • automatyczna heurystyka";
+ const stageTitle=document.createElement("strong"); stageTitle.textContent="Etap rozwoju";
+ const stageP=document.createElement("p"); stageP.textContent=stage;
+ const meaningTitle=document.createElement("strong"); meaningTitle.textContent="Dlaczego może być istotne?";
+ const meaning=document.createElement("p"); meaning.textContent="Potencjalne znaczenie należy oceniać w kontekście metody, wyników i ograniczeń opisanych w publikacji. Sam nagłówek lub wzmianka nie potwierdza przełomu.";
+ const disclaimer=document.createElement("p"); disclaimer.className="guide-disclaimer"; disclaimer.textContent="To pomoc w orientacji wygenerowana z tekstu artykułu, nie recenzja naukowa. Sprawdź publikację źródłową.";
+ const metadata = document.createElement("div"); metadata.className="research-metadata";
+ const typeLabel=document.createElement("strong"); typeLabel.textContent="Typ badania (orientacyjnie)";
+ const typeText=document.createElement("p"); typeText.textContent=item.researchType||"Nieustalony";
+ const statusLabel=document.createElement("strong"); statusLabel.textContent="Status publikacji (orientacyjnie)";
+ const statusText=document.createElement("p"); statusText.textContent=item.publicationStatus||"Nieustalony";
+ const metadataNote=document.createElement("p"); metadataNote.className="guide-disclaimer"; metadataNote.textContent=item.metadataDisclaimer||"Metadane automatyczne mogą być niepełne.";
+ metadata.append(typeLabel,typeText,statusLabel,statusText,metadataNote);
+ guide.append(heading,score,stageTitle,stageP,meaningTitle,meaning,metadata,disclaimer);
 }
 
 function estimateReadTime(text) {
@@ -226,6 +259,7 @@ function openModal(item) {
     }
 
     document.getElementById("modal-desc").textContent = item.fullDescription || item.description;
+    buildDiscoveryGuide(item);
     const extLink = document.getElementById("modal-link");
     extLink.href = item.link;
     extLink.onclick = () => markAsRead(item.link);
@@ -346,6 +380,11 @@ function renderFeatured(list) {
     meta.className = "featured-meta";
     meta.textContent = `${category.toUpperCase()} • ${top.source || "Źródło naukowe"} ${top.date ? "• " + top.date : ""} • ${estimateReadTime(top.fullDescription || top.description)}`;
 
+    const importance = document.createElement("div");
+    importance.className = "importance-indicator featured-importance";
+    importance.textContent = `Wskaźnik tematyczny: ${getImportanceScore(top)}/5 (orientacyjnie)`;
+    importance.title = "Ranking heurystyczny, nie ocena ekspercka.";
+
     const title = document.createElement("h2");
     title.textContent = top.title;
 
@@ -379,9 +418,32 @@ function renderFeatured(list) {
     shareBtn.onclick = () => shareArticle(top, true);
 
     actions.append(previewBtn, extLink, shareBtn);
-    content.append(meta, title, desc, actions);
+    content.append(meta, importance, title, desc, actions);
     card.append(visual, content);
     slot.appendChild(card);
+}
+
+
+// Przegląd tygodnia: wybór z lokalnej bazy (bez tworzenia fikcyjnych podsumowań).
+function renderWeeklyDigest() {
+ const slot=document.getElementById("weekly-digest"); if(!slot) return;
+ slot.innerHTML="";
+ const cutoff=Date.now()-7*86400000;
+ const candidates=allNews.filter(n=>Number(n.timestamp||0)>=cutoff)
+  .sort((a,b)=>getImportanceScore(b)-getImportanceScore(a)||(b.timestamp||0)-(a.timestamp||0)).slice(0,5);
+ if(!candidates.length){slot.style.display="none";return;}
+ slot.style.display="block";
+ const heading=document.createElement("h2"); heading.textContent="Radar tygodnia";
+ const intro=document.createElement("p"); intro.textContent="5 publikacji z ostatnich 7 dni wybranych na podstawie orientacyjnego wskaźnika tematycznego. To selekcja, nie ekspercka synteza.";
+ const list=document.createElement("ol"); list.className="digest-list";
+ candidates.forEach(item=>{
+  const li=document.createElement("li"); const button=document.createElement("button");
+  button.type="button"; button.className="digest-item"; button.textContent=item.title;
+  button.addEventListener("click",()=>openModal(item));
+  const meta=document.createElement("span"); meta.className="digest-meta"; meta.textContent=(item.source||"Źródło")+" • "+(item.date||"")+" • wskaźnik "+getImportanceScore(item)+"/5";
+  li.append(button,meta);list.appendChild(li);
+ });
+ slot.append(heading,intro,list);
 }
 
 function renderAll() {
@@ -394,26 +456,33 @@ function renderAll() {
     const filtered = allNews.filter(item => {
         if (showOnlySaved && !savedLinks.has(item.link)) return false;
         if (activeCategory !== "Wszystkie" && item.category !== activeCategory) return false;
+        if (personalizedFeed && !preferredCategories.has(item.category || "Fizyka i Ziemia")) return false;
         if (activeLang !== "Wszystkie" && (item.lang || "en") !== activeLang) return false;
         if (activeSource !== "Wszystkie" && item.source !== activeSource) return false;
         if (activeSort === "images" && !item.image) return false;
         if (activeSort === "unread" && readLinks.has(item.link)) return false;
+        if (activeDateRange !== "all") { const ts=Number(item.timestamp||0); const cutoff=Date.now()-Number(activeDateRange)*86400000; if(!ts||ts<cutoff) return false; }
         const q = searchQuery.toLowerCase().trim();
         if (q) {
             const inTitle = (item.title || "").toLowerCase().includes(q);
             const inOrig = (item.originalTitle || "").toLowerCase().includes(q);
             const inDesc = (item.description || "").toLowerCase().includes(q);
-            if (!inTitle && !inOrig && !inDesc) return false;
+            const inFull = (item.fullDescription || "").toLowerCase().includes(q);
+            const inSource = (item.source || "").toLowerCase().includes(q);
+            const inCategory = (item.category || "").toLowerCase().includes(q);
+            if (!inTitle && !inOrig && !inDesc && !inFull && !inSource && !inCategory) return false;
         }
         return true;
     });
 
+    if (activeSort === "important") filtered.sort((a,b)=>getImportanceScore(b)-getImportanceScore(a)||(b.timestamp||0)-(a.timestamp||0));
     currentFilteredList = filtered;
 
     feedHeading.textContent = showOnlySaved ? "Zapisane publikacje" : "Strumień odkryć";
     countLabel.textContent = `Wyników: ${filtered.length}`;
 
     renderFeatured(filtered);
+    renderWeeklyDigest();
 
     const showFeatured = filtered.length > 0 && !showOnlySaved && searchQuery.trim() === "";
     const remaining = showFeatured ? filtered.slice(1) : filtered;
@@ -482,6 +551,11 @@ function renderAll() {
         `;
         body.appendChild(metaRow);
 
+        const importance = document.createElement("div");
+        importance.className = "importance-indicator";
+        importance.textContent = `Wskaźnik tematyczny: ${getImportanceScore(item)}/5`;
+        importance.title = "Ocena heurystyczna na podstawie słów kluczowych, nie ekspercka ocena badania.";
+
         const title = document.createElement("h3");
         title.textContent = item.title;
 
@@ -528,7 +602,7 @@ function renderAll() {
 
         rightActions.append(shareBtn, saveBtn, extBtn);
         footer.append(previewBtn, rightActions);
-        body.append(title, desc, footer);
+        body.append(importance, title, desc, footer);
 
         card.append(visual, body);
         container.appendChild(card);
@@ -564,6 +638,9 @@ document.getElementById("sort-filter").addEventListener("change", e => {
     activeSort = e.target.value;
     resetPaginationAndRender();
 });
+document.getElementById("date-filter").addEventListener("change", e => { activeDateRange=e.target.value; resetPaginationAndRender(); });
+document.getElementById("mark-visible-read").addEventListener("click", () => { currentFilteredList.forEach(item=>readLinks.add(item.link)); localStorage.setItem(STORAGE_READ_KEY,JSON.stringify([...readLinks])); document.getElementById("stat-read").textContent=readLinks.size; showToast("Oznaczono wyniki jako przeczytane."); renderAll(); });
+document.getElementById("export-saved").addEventListener("click", () => { const items=allNews.filter(item=>savedLinks.has(item.link)); if(!items.length){showToast("Nie masz zapisanych publikacji do eksportu.");return;} const blob=new Blob([JSON.stringify(items,null,2)],{type:"application/json"}); const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="odkrywam-przyszlosc-zapisane.json"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); showToast("Wyeksportowano zapisane artykuły."); });
 
 document.getElementById("search-input").addEventListener("input", e => {
     searchQuery = e.target.value;
@@ -588,17 +665,40 @@ document.getElementById("brand-reset").addEventListener("click", e => {
     activeLang = "Wszystkie";
     activeSource = "Wszystkie";
     activeSort = "newest";
+    activeDateRange = "all";
     searchQuery = "";
     showOnlySaved = false;
     document.getElementById("search-input").value = "";
     document.getElementById("lang-filter").value = "Wszystkie";
     document.getElementById("source-filter").value = "Wszystkie";
     document.getElementById("sort-filter").value = "newest";
+    document.getElementById("date-filter").value = "all";
     bookmarksToggle.classList.remove("active");
     document.querySelectorAll(".filter-tabs button").forEach(b => {
         b.classList.toggle("active", b.dataset.category === "Wszystkie");
     });
     resetPaginationAndRender();
+});
+
+
+// Preferencje tematyczne użytkownika (zapis lokalny, opcjonalne filtrowanie strumienia).
+const interestToggle = document.getElementById("interest-toggle");
+const interestOptions = document.getElementById("interest-options");
+interestOptions.querySelectorAll('input[type="checkbox"]').forEach(input => {
+ input.checked = preferredCategories.has(input.value);
+ input.addEventListener("change", () => {
+  preferredCategories = new Set([...interestOptions.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value));
+  localStorage.setItem(INTERESTS_KEY, JSON.stringify([...preferredCategories]));
+  if (personalizedFeed) resetPaginationAndRender();
+ });
+});
+interestToggle.textContent = personalizedFeed ? "Dopasowanie aktywne" : "Dopasuj strumień";
+interestToggle.addEventListener("click", () => {
+ personalizedFeed = !personalizedFeed;
+ localStorage.setItem(INTERESTS_ACTIVE_KEY, String(personalizedFeed));
+ interestToggle.textContent = personalizedFeed ? "Dopasowanie aktywne" : "Dopasuj strumień";
+ resetPaginationAndRender();
+ showToast(personalizedFeed ? "Strumień dopasowany do wybranych tematów." : "Wyłączono dopasowanie tematów.");
 });
 
 // --- 9. Pobranie danych i licznik nowych od ostatniej wizyty ---
