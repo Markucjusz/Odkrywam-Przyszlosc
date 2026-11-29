@@ -26,6 +26,8 @@
 ## Kolejne zadania
 - [x] Metadane orientacyjne: typ badania i status publikacji w pipeline RSS.
 - [x] PWA: manifest, ikona SVG, rejestracja service worker, podstawowy cache/offline shell.
+- [x] Animacja tła zatrzymuje się w ukrytej karcie i respektuje reduced motion.
+- [x] Ochrona aktualizacji RSS przed nadpisaniem archiwum pustym zestawem.
 - [ ] Optymalizacja i finalne testy przeglądarkowe.
 - [ ] Testy przeglądarkowe całego interfejsu i integracji.
 
