@@ -356,6 +356,11 @@ function renderFeatured(list) {
     meta.className = "featured-meta";
     meta.textContent = `${category.toUpperCase()} • ${top.source || "Źródło naukowe"} ${top.date ? "• " + top.date : ""} • ${estimateReadTime(top.fullDescription || top.description)}`;
 
+    const importance = document.createElement("div");
+    importance.className = "importance-indicator featured-importance";
+    importance.textContent = `Wskaźnik tematyczny: ${getImportanceScore(top)}/5 (orientacyjnie)`;
+    importance.title = "Ranking heurystyczny, nie ocena ekspercka.";
+
     const title = document.createElement("h2");
     title.textContent = top.title;
 
@@ -389,7 +394,7 @@ function renderFeatured(list) {
     shareBtn.onclick = () => shareArticle(top, true);
 
     actions.append(previewBtn, extLink, shareBtn);
-    content.append(meta, title, desc, actions);
+    content.append(meta, importance, title, desc, actions);
     card.append(visual, content);
     slot.appendChild(card);
 }
@@ -497,6 +502,11 @@ function renderAll() {
         `;
         body.appendChild(metaRow);
 
+        const importance = document.createElement("div");
+        importance.className = "importance-indicator";
+        importance.textContent = `Wskaźnik tematyczny: ${getImportanceScore(item)}/5`;
+        importance.title = "Ocena heurystyczna na podstawie słów kluczowych, nie ekspercka ocena badania.";
+
         const title = document.createElement("h3");
         title.textContent = item.title;
 
@@ -543,7 +553,7 @@ function renderAll() {
 
         rightActions.append(shareBtn, saveBtn, extBtn);
         footer.append(previewBtn, rightActions);
-        body.append(title, desc, footer);
+        body.append(importance, title, desc, footer);
 
         card.append(visual, body);
         container.appendChild(card);
