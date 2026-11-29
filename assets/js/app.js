@@ -200,7 +200,14 @@ function buildDiscoveryGuide(item) {
  const meaningTitle=document.createElement("strong"); meaningTitle.textContent="Dlaczego może być istotne?";
  const meaning=document.createElement("p"); meaning.textContent="Potencjalne znaczenie należy oceniać w kontekście metody, wyników i ograniczeń opisanych w publikacji. Sam nagłówek lub wzmianka nie potwierdza przełomu.";
  const disclaimer=document.createElement("p"); disclaimer.className="guide-disclaimer"; disclaimer.textContent="To pomoc w orientacji wygenerowana z tekstu artykułu, nie recenzja naukowa. Sprawdź publikację źródłową.";
- guide.append(heading,score,stageTitle,stageP,meaningTitle,meaning,disclaimer);
+ const metadata = document.createElement("div"); metadata.className="research-metadata";
+ const typeLabel=document.createElement("strong"); typeLabel.textContent="Typ badania (orientacyjnie)";
+ const typeText=document.createElement("p"); typeText.textContent=item.researchType||"Nieustalony";
+ const statusLabel=document.createElement("strong"); statusLabel.textContent="Status publikacji (orientacyjnie)";
+ const statusText=document.createElement("p"); statusText.textContent=item.publicationStatus||"Nieustalony";
+ const metadataNote=document.createElement("p"); metadataNote.className="guide-disclaimer"; metadataNote.textContent=item.metadataDisclaimer||"Metadane automatyczne mogą być niepełne.";
+ metadata.append(typeLabel,typeText,statusLabel,statusText,metadataNote);
+ guide.append(heading,score,stageTitle,stageP,meaningTitle,meaning,metadata,disclaimer);
 }
 
 function estimateReadTime(text) {
