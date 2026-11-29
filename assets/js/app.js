@@ -5,47 +5,36 @@
     const ctx = canvas.getContext("2d");
     let stars = [];
     const count = 85;
-
-    function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-    }
-
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = null;
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
     function createStars() {
         stars = Array.from({ length: count }, () => ({
-            x: Math.random() * canvas.width,
-            y: Math.random() * canvas.height,
-            r: Math.random() * 1.4 + 0.3,
-            speed: Math.random() * 0.22 + 0.05,
+            x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+            r: Math.random() * 1.4 + 0.3, speed: Math.random() * 0.22 + 0.05,
             alpha: Math.random() * 0.65 + 0.2
         }));
     }
-
-    function draw() {
+    function drawFrame(animate) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         for (const s of stars) {
-            ctx.beginPath();
-            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(186, 230, 253, ${s.alpha})`;
-            ctx.fill();
-            s.y -= s.speed;
-            if (s.y < 0) {
-                s.y = canvas.height;
-                s.x = Math.random() * canvas.width;
-            }
+            ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(186, 230, 253, ${s.alpha})`; ctx.fill();
+            if (animate) { s.y -= s.speed; if (s.y < 0) { s.y = canvas.height; s.x = Math.random() * canvas.width; } }
         }
-        requestAnimationFrame(draw);
     }
-
-    resize();
-    createStars();
-    draw();
-    window.addEventListener("resize", () => {
-        resize();
-        createStars();
-    });
+    function stop() { if (frame !== null) cancelAnimationFrame(frame); frame = null; }
+    function tick() { drawFrame(true); frame = requestAnimationFrame(tick); }
+    function updateMotion() {
+        stop();
+        if (document.hidden || reducedMotion.matches) { drawFrame(false); }
+        else tick();
+    }
+    resize(); createStars(); updateMotion();
+    window.addEventListener("resize", () => { resize(); createStars(); updateMotion(); });
+    document.addEventListener("visibilitychange", updateMotion);
+    reducedMotion.addEventListener?.("change", updateMotion);
 })();
-
 // --- 2. Motyw jasny / ciemny ---
 const THEME_KEY = "odkrywam_przyszlosc_theme";
 const themeToggleBtn = document.getElementById("theme-toggle");
