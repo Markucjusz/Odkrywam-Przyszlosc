@@ -356,12 +356,12 @@ async function loadNews() {
         }
     }
 
-    for (const item of cachedMap.values()) inferResearchMetadata(item);\n\n    const merged = Array.from(cachedMap.values())
+    for (const item of cachedMap.values()) inferResearchMetadata(item);\n\n    if (cachedMap.size === 0) { throw new Error("Archiwum pozostało puste — wstrzymuję zapis, aby nie nadpisywać danych."); }\n\n    const merged = Array.from(cachedMap.values())
         .filter(item => !item.timestamp || (now - item.timestamp) <= RETENTION_MS)
         .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
         .slice(0, 120);
 
-    fs.writeFileSync(newsFile, JSON.stringify(merged), "utf-8");
+    if (!merged.length) { throw new Error("Brak aktualnych wpisów po filtrowaniu — pomijam zapis."); }\n    fs.writeFileSync(newsFile, JSON.stringify(merged), "utf-8");
     console.log(`Zapisano w archiwum łącznie ${merged.length} artykułów.`);
 
     await updateNasaApod(dataDir);
