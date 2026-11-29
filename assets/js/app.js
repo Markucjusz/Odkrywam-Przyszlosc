@@ -176,6 +176,28 @@ function getImportanceScore(item) {
  if(/prototype|prototyp|demonstrat|wdroż|commercial|praktycz/.test(t)) score+=1;
  return Math.min(5,score);
 }
+
+// Przewodnik interpretacyjny — automatyczne wskazówki, nie analiza ekspercka.
+function buildDiscoveryGuide(item) {
+ const text = `${item.title||""} ${item.description||""} ${item.fullDescription||""}`.toLowerCase();
+ let stage = "Etap rozwoju nieustalony na podstawie dostępnego tekstu.";
+ if (/clinical trial|badanie kliniczne|pacjent|trial|volunteer|human study/.test(text)) stage = "Wzmianki sugerują etap badań klinicznych lub udział ludzi — szczegóły należy sprawdzić w źródle.";
+ else if (/prototype|prototyp|demonstrator|pilot|testow|tested|testing|przetest/.test(text)) stage = "Tekst wskazuje na testy, prototyp lub demonstrację.";
+ else if (/simulation|symulac|model komputer|theoretical|teoretycz|mathematical model/.test(text)) stage = "Tekst wskazuje na model, symulację lub koncepcję teoretyczną.";
+ else if (/laboratory|lab |in vitro|laboratorium|mice|mouse|mysz|animal model|zwierzę/.test(text)) stage = "Tekst wskazuje na badania laboratoryjne lub model przedkliniczny.";
+ else if (/approved|approval|commercial|available now|wdroż|wprowadzono|available to|produkt/.test(text)) stage = "Tekst może wskazywać na zatwierdzenie lub zastosowanie, ale status wymaga potwierdzenia.";
+ const guide = document.getElementById("discovery-guide");
+ guide.innerHTML="";
+ const heading=document.createElement("h3"); heading.textContent="Jak rozumieć to odkrycie?";
+ const score=document.createElement("p"); score.className="guide-score"; score.textContent="Wskaźnik tematyczny: "+getImportanceScore(item)+"/5 • automatyczna heurystyka";
+ const stageTitle=document.createElement("strong"); stageTitle.textContent="Etap rozwoju";
+ const stageP=document.createElement("p"); stageP.textContent=stage;
+ const meaningTitle=document.createElement("strong"); meaningTitle.textContent="Dlaczego może być istotne?";
+ const meaning=document.createElement("p"); meaning.textContent="Potencjalne znaczenie należy oceniać w kontekście metody, wyników i ograniczeń opisanych w publikacji. Sam nagłówek lub wzmianka nie potwierdza przełomu.";
+ const disclaimer=document.createElement("p"); disclaimer.className="guide-disclaimer"; disclaimer.textContent="To pomoc w orientacji wygenerowana z tekstu artykułu, nie recenzja naukowa. Sprawdź publikację źródłową.";
+ guide.append(heading,score,stageTitle,stageP,meaningTitle,meaning,disclaimer);
+}
+
 function estimateReadTime(text) {
     const words = (text || "").trim().split(/\s+/).filter(Boolean).length;
     const mins = Math.max(1, Math.round(words / 180));
@@ -236,6 +258,7 @@ function openModal(item) {
     }
 
     document.getElementById("modal-desc").textContent = item.fullDescription || item.description;
+    buildDiscoveryGuide(item);
     const extLink = document.getElementById("modal-link");
     extLink.href = item.link;
     extLink.onclick = () => markAsRead(item.link);
