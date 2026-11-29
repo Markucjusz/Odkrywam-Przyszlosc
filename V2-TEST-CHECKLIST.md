@@ -24,6 +24,14 @@
 - [x] Radar tygodnia: pięć artykułów z ostatnich 7 dni wg heurystyki, bez generowania fikcyjnych syntez.
 
 ## Kolejne zadania
-- [ ] Rozszerzenie metadanych źródeł i typów badań w procesie RSS.
-- [ ] PWA, optymalizacja i finalne testy.
+- [x] Metadane orientacyjne: typ badania i status publikacji w pipeline RSS.
+- [x] PWA: manifest, ikona SVG, rejestracja service worker, podstawowy cache/offline shell.
+- [ ] Optymalizacja i finalne testy przeglądarkowe.
 - [ ] Testy przeglądarkowe całego interfejsu i integracji.
+
+
+## PWA — test ręczny
+- [ ] Sprawdź manifest i ikonę na urządzeniu.
+- [ ] Sprawdź propozycję instalacji / dodanie do ekranu głównego.
+- [ ] Po pierwszym załadowaniu włącz tryb offline i sprawdź stronę oraz cache newsów/APOD.
+- [ ] Po ponownym wejściu online potwierdź aktualizację danych.
