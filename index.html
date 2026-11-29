@@ -132,6 +132,14 @@
                     <option value="newest">Widok: Najnowsze</option>
                     <option value="unread">Tylko nieprzeczytane</option>
                     <option value="images">Tylko z ilustracjami</option>
+                    <option value="important">Najważniejsze (orientacyjnie)</option>
+                </select>
+
+                <select id="date-filter" class="source-select" aria-label="Zakres dat">
+                    <option value="all">Data: dowolna</option>
+                    <option value="1">Ostatnie 24 godziny</option>
+                    <option value="3">Ostatnie 3 dni</option>
+                    <option value="7">Ostatnie 7 dni</option>
                 </select>
 
                 <div class="search-box">
@@ -155,6 +163,11 @@
     </div>
 
     <div id="news-container" class="news-grid"></div>
+
+    <div class="library-tools" aria-label="Zarządzanie biblioteką">
+        <button type="button" id="mark-visible-read" class="btn-secondary">Oznacz wyniki jako przeczytane</button>
+        <button type="button" id="export-saved" class="btn-secondary">Eksportuj zapisane</button>
+    </div>
 
     <div id="pagination-bar" class="pagination-bar" style="display:none;">
         <button type="button" id="load-more-btn" class="btn-secondary">Załaduj starsze odkrycia</button>
