@@ -1021,3 +1021,9 @@ footer {
 
 .importance-indicator { display:inline-flex; align-self:flex-start; font-size:.75rem; color:var(--accent); background:rgba(56,189,248,.09); border:1px solid var(--border); border-radius:999px; padding:3px 9px; margin-bottom:9px; }
 .featured-importance { margin-bottom:12px; }
+
+.discovery-guide { margin:20px 0; padding:16px; border:1px solid var(--border); border-radius:14px; background:var(--surface); display:grid; gap:9px; }
+.discovery-guide h3 { font-size:1.05rem; }
+.discovery-guide p { margin:0; font-size:.92rem; }
+.discovery-guide .guide-score { color:var(--accent); font-weight:600; }
+.discovery-guide .guide-disclaimer { font-size:.78rem; color:var(--txt-muted); margin-top:5px; }
