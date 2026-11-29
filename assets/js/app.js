@@ -109,6 +109,7 @@ let activeCategory = "Wszystkie";
 let activeLang = "Wszystkie";
 let activeSource = "Wszystkie";
 let activeSort = "newest";
+let activeDateRange = "all";
 let searchQuery = "";
 let showOnlySaved = false;
 let visibleLimit = 12;
@@ -166,6 +167,15 @@ function getLangLabel(item) {
     return item.translated ? "EN → PL" : "EN";
 }
 
+// Ranking heurystyczny (nie jest oceną ekspercką).
+function getImportanceScore(item) {
+ const t = `${item.title||""} ${item.description||""} ${item.fullDescription||""}`.toLowerCase(); let score=1;
+ if(/clinical trial|badanie kliniczne|pacjent|terapi|lek|leczen|diagnost|szczepion/.test(t)) score+=2;
+ if(/breakthrough|przełom|first time|po raz pierwszy|nowy rekord|new record|nieznan|odkryto|discovered/.test(t)) score+=2;
+ if(/nature|science|cell|nasa|esa|mit news/.test(t)) score+=1;
+ if(/prototype|prototyp|demonstrat|wdroż|commercial|praktycz/.test(t)) score+=1;
+ return Math.min(5,score);
+}
 function estimateReadTime(text) {
     const words = (text || "").trim().split(/\s+/).filter(Boolean).length;
     const mins = Math.max(1, Math.round(words / 180));
@@ -398,16 +408,21 @@ function renderAll() {
         if (activeSource !== "Wszystkie" && item.source !== activeSource) return false;
         if (activeSort === "images" && !item.image) return false;
         if (activeSort === "unread" && readLinks.has(item.link)) return false;
+        if (activeDateRange !== "all") { const ts=Number(item.timestamp||0); const cutoff=Date.now()-Number(activeDateRange)*86400000; if(!ts||ts<cutoff) return false; }
         const q = searchQuery.toLowerCase().trim();
         if (q) {
             const inTitle = (item.title || "").toLowerCase().includes(q);
             const inOrig = (item.originalTitle || "").toLowerCase().includes(q);
             const inDesc = (item.description || "").toLowerCase().includes(q);
-            if (!inTitle && !inOrig && !inDesc) return false;
+            const inFull = (item.fullDescription || "").toLowerCase().includes(q);
+            const inSource = (item.source || "").toLowerCase().includes(q);
+            const inCategory = (item.category || "").toLowerCase().includes(q);
+            if (!inTitle && !inOrig && !inDesc && !inFull && !inSource && !inCategory) return false;
         }
         return true;
     });
 
+    if (activeSort === "important") filtered.sort((a,b)=>getImportanceScore(b)-getImportanceScore(a)||(b.timestamp||0)-(a.timestamp||0));
     currentFilteredList = filtered;
 
     feedHeading.textContent = showOnlySaved ? "Zapisane publikacje" : "Strumień odkryć";
@@ -564,6 +579,9 @@ document.getElementById("sort-filter").addEventListener("change", e => {
     activeSort = e.target.value;
     resetPaginationAndRender();
 });
+document.getElementById("date-filter").addEventListener("change", e => { activeDateRange=e.target.value; resetPaginationAndRender(); });
+document.getElementById("mark-visible-read").addEventListener("click", () => { currentFilteredList.forEach(item=>readLinks.add(item.link)); localStorage.setItem(STORAGE_READ_KEY,JSON.stringify([...readLinks])); document.getElementById("stat-read").textContent=readLinks.size; showToast("Oznaczono wyniki jako przeczytane."); renderAll(); });
+document.getElementById("export-saved").addEventListener("click", () => { const items=allNews.filter(item=>savedLinks.has(item.link)); if(!items.length){showToast("Nie masz zapisanych publikacji do eksportu.");return;} const blob=new Blob([JSON.stringify(items,null,2)],{type:"application/json"}); const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="odkrywam-przyszlosc-zapisane.json"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); showToast("Wyeksportowano zapisane artykuły."); });
 
 document.getElementById("search-input").addEventListener("input", e => {
     searchQuery = e.target.value;
@@ -588,12 +606,14 @@ document.getElementById("brand-reset").addEventListener("click", e => {
     activeLang = "Wszystkie";
     activeSource = "Wszystkie";
     activeSort = "newest";
+    activeDateRange = "all";
     searchQuery = "";
     showOnlySaved = false;
     document.getElementById("search-input").value = "";
     document.getElementById("lang-filter").value = "Wszystkie";
     document.getElementById("source-filter").value = "Wszystkie";
     document.getElementById("sort-filter").value = "newest";
+    document.getElementById("date-filter").value = "all";
     bookmarksToggle.classList.remove("active");
     document.querySelectorAll(".filter-tabs button").forEach(b => {
         b.classList.toggle("active", b.dataset.category === "Wszystkie");
