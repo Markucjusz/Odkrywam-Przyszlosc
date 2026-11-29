@@ -1043,3 +1043,6 @@ footer {
 .digest-item { text-align:left; background:none; border:none; color:var(--txt); cursor:pointer; font:inherit; font-weight:600; }
 .digest-item:hover { color:var(--accent); }
 .digest-meta { display:block; font-size:.75rem; color:var(--txt-muted); margin-top:3px; }
+
+.research-metadata { display:grid; gap:7px; padding-top:10px; border-top:1px solid var(--border); margin-top:10px; }
+.research-metadata p { margin-bottom:5px; }
