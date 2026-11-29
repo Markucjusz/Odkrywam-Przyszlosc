@@ -427,6 +427,29 @@ function renderFeatured(list) {
     slot.appendChild(card);
 }
 
+
+// Przegląd tygodnia: wybór z lokalnej bazy (bez tworzenia fikcyjnych podsumowań).
+function renderWeeklyDigest() {
+ const slot=document.getElementById("weekly-digest"); if(!slot) return;
+ slot.innerHTML="";
+ const cutoff=Date.now()-7*86400000;
+ const candidates=allNews.filter(n=>Number(n.timestamp||0)>=cutoff)
+  .sort((a,b)=>getImportanceScore(b)-getImportanceScore(a)||(b.timestamp||0)-(a.timestamp||0)).slice(0,5);
+ if(!candidates.length){slot.style.display="none";return;}
+ slot.style.display="block";
+ const heading=document.createElement("h2"); heading.textContent="Radar tygodnia";
+ const intro=document.createElement("p"); intro.textContent="5 publikacji z ostatnich 7 dni wybranych na podstawie orientacyjnego wskaźnika tematycznego. To selekcja, nie ekspercka synteza.";
+ const list=document.createElement("ol"); list.className="digest-list";
+ candidates.forEach(item=>{
+  const li=document.createElement("li"); const button=document.createElement("button");
+  button.type="button"; button.className="digest-item"; button.textContent=item.title;
+  button.addEventListener("click",()=>openModal(item));
+  const meta=document.createElement("span"); meta.className="digest-meta"; meta.textContent=(item.source||"Źródło")+" • "+(item.date||"")+" • wskaźnik "+getImportanceScore(item)+"/5";
+  li.append(button,meta);list.appendChild(li);
+ });
+ slot.append(heading,intro,list);
+}
+
 function renderAll() {
     const container = document.getElementById("news-container");
     const countLabel = document.getElementById("articles-count");
@@ -463,6 +486,7 @@ function renderAll() {
     countLabel.textContent = `Wyników: ${filtered.length}`;
 
     renderFeatured(filtered);
+    renderWeeklyDigest();
 
     const showFeatured = filtered.length > 0 && !showOnlySaved && searchQuery.trim() === "";
     const remaining = showFeatured ? filtered.slice(1) : filtered;
