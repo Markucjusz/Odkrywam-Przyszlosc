@@ -18,8 +18,12 @@
 - [ ] Test szerokości ekranu 360px i desktop.
 - [ ] Test po awarii pobrania news.json.
 
-## Następne etapy
-- [ ] Wyjaśnienia odkryć i poziom dojrzałości — w oparciu o ostrożne reguły i dostępne metadane.
-- [ ] Preferencje i kolekcje użytkownika.
-- [ ] Rozszerzenie metadanych i wiarygodności źródeł.
-- [ ] Digest, PWA i finalna optymalizacja.
+## Etapy wdrożone na gałęzi rozwojowej (wstępne)
+- [x] Przewodnik interpretacyjny w podglądzie: orientacyjny status etapu, znaczenie i zastrzeżenia.
+- [x] Preferencje kategorii i personalizowany strumień (lokalnie w przeglądarce).
+- [x] Radar tygodnia: pięć artykułów z ostatnich 7 dni wg heurystyki, bez generowania fikcyjnych syntez.
+
+## Kolejne zadania
+- [ ] Rozszerzenie metadanych źródeł i typów badań w procesie RSS.
+- [ ] PWA, optymalizacja i finalne testy.
+- [ ] Testy przeglądarkowe całego interfejsu i integracji.
