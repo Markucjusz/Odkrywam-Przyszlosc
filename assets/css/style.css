@@ -1034,3 +1034,12 @@ footer {
 .interest-options label { display:flex; gap:7px; align-items:center; font-size:.88rem; cursor:pointer; }
 .interest-options input { accent-color:var(--accent); }
 .interest-hint { width:100%; color:var(--txt-muted); font-size:.78rem; }
+
+.weekly-digest { margin:18px 0 24px; padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--surface); }
+.weekly-digest h2 { font-size:1.15rem; margin-bottom:5px; }
+.weekly-digest > p { font-size:.85rem; color:var(--txt-muted); margin-bottom:12px; }
+.digest-list { padding-left:22px; display:grid; gap:12px; }
+.digest-list li { padding-left:3px; }
+.digest-item { text-align:left; background:none; border:none; color:var(--txt); cursor:pointer; font:inherit; font-weight:600; }
+.digest-item:hover { color:var(--accent); }
+.digest-meta { display:block; font-size:.75rem; color:var(--txt-muted); margin-top:3px; }
