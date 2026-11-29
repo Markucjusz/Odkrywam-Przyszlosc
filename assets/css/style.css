@@ -230,6 +230,13 @@ body.light-theme #starfield {
     -webkit-text-fill-color: transparent;
 }
 
+/* Ujednolicony kolor tytułu hero — bez gradientu na wyróżnionej części */
+.hero h1 .text-gradient {
+    background: none;
+    -webkit-text-fill-color: var(--txt);
+    color: var(--txt);
+}
+
 .hero-subtitle {
     color: var(--txt-muted);
     font-size: 1.03rem;
