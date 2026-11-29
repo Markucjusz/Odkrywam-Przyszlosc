@@ -1027,3 +1027,10 @@ footer {
 .discovery-guide p { margin:0; font-size:.92rem; }
 .discovery-guide .guide-score { color:var(--accent); font-weight:600; }
 .discovery-guide .guide-disclaimer { font-size:.78rem; color:var(--txt-muted); margin-top:5px; }
+
+.interest-panel { margin:18px 0; border:1px solid var(--border); background:var(--surface); border-radius:14px; padding:14px 16px; }
+.interest-panel-head { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+.interest-options { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; margin-top:12px; }
+.interest-options label { display:flex; gap:7px; align-items:center; font-size:.88rem; cursor:pointer; }
+.interest-options input { accent-color:var(--accent); }
+.interest-hint { width:100%; color:var(--txt-muted); font-size:.78rem; }
