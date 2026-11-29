@@ -110,6 +110,11 @@ let activeLang = "Wszystkie";
 let activeSource = "Wszystkie";
 let activeSort = "newest";
 let activeDateRange = "all";
+let personalizedFeed = false;
+const INTERESTS_KEY = "odkrywam_przyszlosc_interests_v1";
+const INTERESTS_ACTIVE_KEY = "odkrywam_przyszlosc_interests_active_v1";
+let preferredCategories = new Set(JSON.parse(localStorage.getItem(INTERESTS_KEY) || '["Kosmos","AI i Tech","Biologia","Fizyka i Ziemia"]'));
+personalizedFeed = localStorage.getItem(INTERESTS_ACTIVE_KEY) === "true";
 let searchQuery = "";
 let showOnlySaved = false;
 let visibleLimit = 12;
@@ -432,6 +437,7 @@ function renderAll() {
     const filtered = allNews.filter(item => {
         if (showOnlySaved && !savedLinks.has(item.link)) return false;
         if (activeCategory !== "Wszystkie" && item.category !== activeCategory) return false;
+        if (personalizedFeed && !preferredCategories.has(item.category || "Fizyka i Ziemia")) return false;
         if (activeLang !== "Wszystkie" && (item.lang || "en") !== activeLang) return false;
         if (activeSource !== "Wszystkie" && item.source !== activeSource) return false;
         if (activeSort === "images" && !item.image) return false;
