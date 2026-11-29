@@ -1018,3 +1018,6 @@ footer {
 .library-tools { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 22px; }
 @media (max-width:640px) { .library-tools .btn-secondary { flex:1 1 100%; justify-content:center; } .controls-right, .controls-right > * { width:100%; } .source-select { width:100%; } .search-box { min-width:0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; } }
+
+.importance-indicator { display:inline-flex; align-self:flex-start; font-size:.75rem; color:var(--accent); background:rgba(56,189,248,.09); border:1px solid var(--border); border-radius:999px; padding:3px 9px; margin-bottom:9px; }
+.featured-importance { margin-bottom:12px; }
