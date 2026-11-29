@@ -1012,3 +1012,9 @@ footer {
         display: none;
     }
 }
+
+
+/* Odkrywam Przyszłość 2.0 — narzędzia biblioteki */
+.library-tools { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 22px; }
+@media (max-width:640px) { .library-tools .btn-secondary { flex:1 1 100%; justify-content:center; } .controls-right, .controls-right > * { width:100%; } .source-select { width:100%; } .search-box { min-width:0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; } }
