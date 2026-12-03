@@ -35,7 +35,7 @@ const feeds = [
 
 function isRelevantArticle(title, description = "") {
     const text = String(title || "") + " " + String(description || "");
-    const excluded = /(prezent|promocj|wyprzedaż|black friday|ranking telefonów|jaki telefon kupić|oferta operatora|zakupy|recenzja produktu|test słuchawek)/i;
+    const excluded = /(prezent|promocj|wyprzedaż|black friday|ranking telefonów|jaki telefon kupić|oferta operatora|zakupy|recenzja produktu|test słuchawek|festiwal nauki|zajęcia zdalne|wykryciu niebezpiecznej substancji|studenci pielęgniarstwa uczą się wystawiania recept)/i;
     const relevant = /(nauk|badani|odkry|eksperyment|laborator|publikac|kosmos|astronom|planet|egzoplanet|teleskop|nasa|esa|fizyk|chem|materiał|kwant|energia|klimat|geolog|ocean|biolog|genom|genetyk|komórk|białk|dna|rna|medycyn|klinicz|terapi|szczepion|wirus|bakter|mózg|neuron|starzen|długowiecz|robot|robotyk|sztuczn|artificial intelligence|machine learning|deep learning|research|scientif|discovery|experiment|clinical trial|quantum|fusion|renewable energy|space science|exoplanet|neuroscien|biotech|semiconductor|microchip)/i;
     return !excluded.test(text) && relevant.test(text);
 }
@@ -268,7 +268,7 @@ async function loadNews() {
                 const timestamp = Number(item.timestamp);
                 const validDate = Number.isFinite(timestamp) && timestamp > 0 && timestamp <= now + 24 * 60 * 60 * 1000;
                 const fresh = validDate && (now - timestamp) <= RETENTION_MS;
-                if (item.link && fresh && isRelevantArticle(item.title || item.originalTitle, item.fullDescription || item.description)) {
+                if (item.link && fresh && isRelevantArticle(`${item.title || ""} ${item.originalTitle || ""}`, item.fullDescription || item.description)) {
                     if (item.category === "AI") item.category = "AI i Tech";
                     if (item.category === "Nauka") item.category = "Fizyka i Ziemia";
                     if (!item.id) item.id = makeShortId(item.link);
@@ -372,8 +372,25 @@ async function loadNews() {
 
     if (cachedMap.size === 0) { throw new Error("Archiwum pozostało puste — wstrzymuję zapis, aby nie nadpisywać danych."); }
 
-    const merged = Array.from(cachedMap.values())
-        .filter(item => !item.timestamp || (now - item.timestamp) <= RETENTION_MS)
+    // Deduplikacja: część polskich źródeł publikuje ten sam materiał pod różnymi domenami PAP.
+    // Zachowujemy jeden wpis o danym tytule, preferując adres naukawpolsce.pl.
+    const uniqueByTitle = new Map();
+    for (const item of cachedMap.values()) {
+        const normalizedTitle = String(item.originalTitle || item.title || "")
+            .toLocaleLowerCase("pl-PL")
+            .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+            .replace(/[^a-z0-9]+/g, " ").trim();
+        if (!normalizedTitle) continue;
+        const previous = uniqueByTitle.get(normalizedTitle);
+        const preferred = item.link.includes("naukawpolsce.pl") ? 1 : 0;
+        const previousPreferred = previous && previous.link.includes("naukawpolsce.pl") ? 1 : 0;
+        if (!previous || preferred > previousPreferred || Number(item.timestamp) > Number(previous.timestamp)) {
+            uniqueByTitle.set(normalizedTitle, item);
+        }
+    }
+
+    const merged = Array.from(uniqueByTitle.values())
+        .filter(item => Number.isFinite(Number(item.timestamp)) && (now - Number(item.timestamp)) <= RETENTION_MS)
         .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
         .slice(0, 120);
 
