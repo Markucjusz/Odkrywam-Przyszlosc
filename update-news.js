@@ -25,7 +25,6 @@ const feeds = [
     { url: "https://naukawpolsce.pl/rss.xml", category: "Fizyka i Ziemia", source: "Nauka w Polsce", lang: "pl" },
     { url: "https://kopalniawiedzy.pl/rss/wszystkie", category: "Fizyka i Ziemia", source: "Kopalnia Wiedzy", lang: "pl" },
     { url: "https://www.urania.edu.pl/rss.xml", category: "Kosmos", source: "Urania", lang: "pl" },
-    { url: "https://spidersweb.pl/feed", category: "AI i Tech", source: "Spider's Web", lang: "pl" },
 
     // Angielskojęzyczne źródła
     { url: "https://www.nasa.gov/news-release/feed/", category: "Kosmos", source: "NASA", lang: "en" },
@@ -33,6 +32,13 @@ const feeds = [
     { url: "https://news.mit.edu/rss/topic/artificial-intelligence2", category: "AI i Tech", source: "MIT News", lang: "en" },
     { url: "https://www.nature.com/nature.rss", category: "Biologia", source: "Nature", lang: "en" }
 ];
+
+function isRelevantArticle(title, description = "") {
+    const text = String(title || "") + " " + String(description || "");
+    const excluded = /(prezent|promocj|wyprzedaż|black friday|ranking telefonów|jaki telefon kupić|oferta operatora|zakupy|recenzja produktu|test słuchawek)/i;
+    const relevant = /(nauk|badani|odkry|eksperyment|laborator|publikac|kosmos|astronom|planet|egzoplanet|teleskop|nasa|esa|fizyk|chem|materiał|kwant|energia|klimat|geolog|ocean|biolog|genom|genetyk|komórk|białk|dna|rna|medycyn|klinicz|terapi|szczepion|wirus|bakter|mózg|neuron|starzen|długowiecz|robot|robotyk|sztuczn|artificial intelligence|machine learning|deep learning|research|scientif|discovery|experiment|clinical trial|quantum|fusion|renewable energy|space science|exoplanet|neuroscien|biotech|semiconductor|microchip)/i;
+    return !excluded.test(text) && relevant.test(text);
+}
 
 const RETENTION_DAYS = 14;
 const RETENTION_MS = RETENTION_DAYS * 24 * 60 * 60 * 1000;
@@ -259,7 +265,10 @@ async function loadNews() {
         try {
             const existing = JSON.parse(fs.readFileSync(newsFile, "utf-8"));
             for (const item of existing) {
-                if (item.link && (!item.timestamp || (now - item.timestamp) <= RETENTION_MS)) {
+                const timestamp = Number(item.timestamp);
+                const validDate = Number.isFinite(timestamp) && timestamp > 0 && timestamp <= now + 24 * 60 * 60 * 1000;
+                const fresh = validDate && (now - timestamp) <= RETENTION_MS;
+                if (item.link && fresh && isRelevantArticle(item.title || item.originalTitle, item.fullDescription || item.description)) {
                     if (item.category === "AI") item.category = "AI i Tech";
                     if (item.category === "Nauka") item.category = "Fizyka i Ziemia";
                     if (!item.id) item.id = makeShortId(item.link);
@@ -300,6 +309,9 @@ async function loadNews() {
 
                 const rawTitle = cleanRssText(item.title || "");
                 const rawDesc = cleanRssText(item.contentSnippet || item.content || "");
+                const publishedAt = item.pubDate ? new Date(item.pubDate).getTime() : NaN;
+                if (!Number.isFinite(publishedAt) || publishedAt <= 0 || publishedAt > now + 24 * 60 * 60 * 1000) continue;
+                if (!isRelevantArticle(rawTitle, rawDesc)) continue;
 
                 let title = rawTitle;
                 let fullDescription = rawDesc;
@@ -330,8 +342,8 @@ async function loadNews() {
                     source: feed.source,
                     lang: feed.lang,
                     translated,
-                    date: item.pubDate ? new Date(item.pubDate).toLocaleDateString("pl-PL") : "",
-                    timestamp: item.pubDate ? new Date(item.pubDate).getTime() : now,
+                    date: new Date(publishedAt).toLocaleDateString("pl-PL"),
+                    timestamp: publishedAt,
                     image: imageUrl
                 });
             }
