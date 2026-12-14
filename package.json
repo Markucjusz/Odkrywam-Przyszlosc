@@ -4,7 +4,8 @@
   "description": "Automatyczny portal odkryć naukowych z archiwum 14-dniowym, pamięcią tłumaczeń i NASA APOD",
   "main": "update-news.js",
   "scripts": {
-    "update": "node update-news.js"
+    "update": "node update-news.js",
+    "test:pwa": "node scripts/validate-pwa.mjs"
   },
   "dependencies": {
     "google-translate-api-x": "^10.7.2",
