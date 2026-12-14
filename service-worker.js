@@ -7,7 +7,9 @@ const SHELL_URLS = [
     "./assets/css/style.css",
     "./assets/js/app.js",
     "./manifest.json",
-    "./assets/img/pwa-icon.svg"
+    "./assets/img/pwa-icon.svg",
+    "./assets/img/pwa-icon-192.svg",
+    "./assets/img/pwa-icon-512.svg"
 ];
 
 const DATA_URLS = [
