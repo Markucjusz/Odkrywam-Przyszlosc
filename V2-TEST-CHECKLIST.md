@@ -37,3 +37,18 @@
 - [ ] Sprawdź propozycję instalacji / dodanie do ekranu głównego.
 - [ ] Po pierwszym załadowaniu włącz tryb offline i sprawdź stronę oraz cache newsów/APOD.
 - [ ] Po ponownym wejściu online potwierdź aktualizację danych.
+
+
+## PWA 1.1 — testy przed publikacją
+- [ ] Manifest ładuje się bez błędów i wskazuje poprawne ikony.
+- [ ] Instalacja działa w obsługiwanej przeglądarce desktopowej.
+- [ ] Dodanie do ekranu głównego działa na Androidzie.
+- [ ] Po pierwszym pełnym załadowaniu strona startuje bez sieci.
+- [ ] `news.json` i `apod.json` wyświetlają ostatnią zapisaną kopię offline.
+- [ ] Po ponownym połączeniu dane aktualizują się z sieci.
+- [ ] Komunikat offline pojawia się i znika po odzyskaniu połączenia.
+- [ ] Zapisane artykuły, przeczytane, motyw i zainteresowania pozostają zachowane.
+- [ ] Aktualizacja Service Workera nie usuwa danych użytkownika.
+- [ ] Brak błędów w konsoli i Network na desktopie oraz Androidzie.
+
+Ograniczenia: zewnętrzne obrazy, Google Fonts, GoatCounter i pobieranie nowych danych wymagają połączenia. Tryb offline korzysta z ostatnich zapisanych kopii.
