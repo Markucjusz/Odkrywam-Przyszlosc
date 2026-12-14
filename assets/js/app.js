@@ -759,3 +759,22 @@ fetch("data/apod.json")
         if (apod) renderApod(apod);
     })
     .catch(() => {});
+
+
+// --- PWA: czytelny status połączenia ---
+(function initConnectionStatus() {
+    const status = document.getElementById("connection-status");
+    if (!status) return;
+
+    const update = () => {
+        const offline = !navigator.onLine;
+        status.hidden = !offline;
+        if (offline) {
+            status.textContent = "Brak połączenia z internetem. Wyświetlam zapisane dane, jeśli są dostępne.";
+        }
+    };
+
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    update();
+})();
