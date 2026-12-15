@@ -18,6 +18,8 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#050811">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Odkrywam">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="referrer" content="no-referrer">
   <script data-goatcounter="https://markucjusz.goatcounter.com/count"
@@ -26,6 +28,7 @@
 <body>
 
 <canvas id="starfield" aria-hidden="true"></canvas>
+<div id="connection-status" class="connection-status" role="status" aria-live="polite" hidden>Brak połączenia z internetem. Wyświetlam zapisane dane, jeśli są dostępne.</div>
 
 <header class="topbar">
     <div class="container topbar-inner">
@@ -236,8 +239,8 @@
             <strong>Odkrywam Przyszłość</strong> • Agregator odkryć naukowych, technologicznych i kosmicznych
         </div>
         <div class="footer-links">
-    <span>Inne projekty:</span>
-    <a href="https://markucjusz.github.io/kroniki-cienia-portal/" target="_blank" rel="noopener noreferrer">Kroniki Cienia (Gra RPG) ↗</a>
+    <span>Więcej projektów:</span>
+    <a href="https://markucjusz.github.io/Project-Hub/" target="_blank" rel="noopener noreferrer">Project Lab — portfolio projektów ↗</a>
 </div>
 
         </div>

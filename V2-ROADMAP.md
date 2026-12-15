@@ -22,3 +22,13 @@ Portal ma przekształcić się z agregatora RSS w czytelny radar nauki i technol
 ## Changelog
 - Rozpoczęto prace na gałęzi v2.0-development.
 - Zabezpieczono istniejącą wersję przez pozostawienie main bez zmian.
+
+
+## PWA — etap 1.1
+- [x] Wzmocnienie cyklu życia Service Workera i wersjonowania cache.
+- [x] Sieć-najpierw dla newsów i danych APOD z zapisem do cache przed zakończeniem żądania.
+- [x] Fallback strony startowej do ostatniej kopii offline.
+- [x] Rozszerzenie manifestu i wariantów ikon.
+- [x] Komunikat stanu offline.
+- [ ] Testy instalacji i zachowania offline na urządzeniach.
+- [ ] Publikacja po akceptacji testów.

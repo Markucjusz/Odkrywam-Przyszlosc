@@ -1,14 +1,29 @@
 {
+  "id": "./",
   "name": "Odkrywam Przyszłość",
   "short_name": "Odkrywam",
   "description": "Radar naukowych i technologicznych odkryć.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "background_color": "#050811",
   "theme_color": "#050811",
   "lang": "pl",
+  "categories": ["education", "news"],
+  "prefer_related_applications": false,
   "icons": [
-    {"src": "assets/img/pwa-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+    {
+      "src": "assets/img/pwa-icon-192.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/img/pwa-icon-512.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
