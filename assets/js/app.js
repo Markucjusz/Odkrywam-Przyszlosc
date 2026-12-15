@@ -66,6 +66,14 @@ function showToast(message) {
     toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
 }
 
+// Zewnętrzne strony wydawców nie są częścią pamięci offline aplikacji.
+function guardExternalSource(event) {
+    if (navigator.onLine) return true;
+    event.preventDefault();
+    showToast("Strona źródłowa wymaga internetu. Treść artykułu przeczytasz w podglądzie aplikacji.");
+    return false;
+}
+
 function getDeepLink(item) {
     const url = new URL(window.location.origin + window.location.pathname);
     url.searchParams.set("article", item.id || item.link);
@@ -262,7 +270,11 @@ function openModal(item) {
     buildDiscoveryGuide(item);
     const extLink = document.getElementById("modal-link");
     extLink.href = item.link;
-    extLink.onclick = () => markAsRead(item.link);
+    extLink.title = "Oryginalna strona wydawcy — wymaga internetu";
+    extLink.onclick = event => {
+        if (!guardExternalSource(event)) return;
+        markAsRead(item.link);
+    };
 
     const modalBookmarkBtn = document.getElementById("modal-bookmark");
     modalBookmarkBtn.textContent = savedLinks.has(item.link) ? "★ Zapisano w schowku" : "☆ Zapisz na później";
@@ -340,6 +352,8 @@ function renderApod(apod) {
     link.rel = "noopener noreferrer";
     link.className = "apod-link";
     link.textContent = "Zobacz pełny opis i obraz w wysokiej rozdzielczości ↗";
+    link.title = "Strona NASA wymaga połączenia z internetem";
+    link.addEventListener("click", guardExternalSource);
 
     content.append(label, h3, p, link);
     banner.append(media, content);
@@ -406,7 +420,9 @@ function renderFeatured(list) {
     extLink.rel = "noopener noreferrer";
     extLink.className = "btn-secondary";
     extLink.textContent = "Źródło ↗";
-    extLink.onclick = () => {
+    extLink.title = "Oryginalna strona wydawcy — wymaga internetu";
+    extLink.onclick = event => {
+        if (!guardExternalSource(event)) return;
         markAsRead(top.link);
         renderAll();
     };
@@ -593,9 +609,10 @@ function renderAll() {
         extBtn.target = "_blank";
         extBtn.rel = "noopener noreferrer";
         extBtn.className = "icon-btn";
-        extBtn.title = "Otwórz stronę źródłową";
+        extBtn.title = "Otwórz oryginalną stronę wydawcy — wymaga internetu";
         extBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
-        extBtn.onclick = () => {
+        extBtn.onclick = event => {
+            if (!guardExternalSource(event)) return;
             markAsRead(item.link);
             renderAll();
         };
