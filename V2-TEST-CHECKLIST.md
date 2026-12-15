@@ -48,6 +48,9 @@
 - [ ] Po ponownym połączeniu dane aktualizują się z sieci.
 - [ ] Komunikat offline pojawia się i znika po odzyskaniu połączenia.
 - [ ] Zapisane artykuły, przeczytane, motyw i zainteresowania pozostają zachowane.
+- [ ] Offline: zapisany artykuł otwiera się w podglądzie aplikacji.
+- [ ] Offline: kliknięcie linku do źródła nie opuszcza aplikacji i pokazuje komunikat o wymaganym internecie.
+- [ ] Online: link do oryginalnej strony źródłowej otwiera się normalnie.
 - [ ] Aktualizacja Service Workera nie usuwa danych użytkownika.
 - [ ] Brak błędów w konsoli i Network na desktopie oraz Androidzie.
 
